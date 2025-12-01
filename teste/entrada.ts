@@ -5,8 +5,10 @@ export default class Entrada {
 
     public receberNumero(mensagem: string): number {
         const valor = this.prompt(`${mensagem}: `);
-        const numero = Number(valor); // usa Number diretamente
-        if (isNaN(numero)) throw new Error("Valor informado não é um número.");
+        const numero = Number(valor);
+        if (isNaN(numero)) {
+            throw new Error("Valor informado não é um número.");
+        }
         return numero;
     }
 
@@ -17,13 +19,19 @@ export default class Entrada {
     public receberData(mensagem: string): Date {
         const texto = this.prompt(`${mensagem}, no padrão dd/MM/yyyy: `);
         const partes = texto.split('/');
-        if (partes.length !== 3) throw new Error("Data inválida");
+
+        if (partes.length !== 3) {
+            throw new Error("Data inválida");
+        }
 
         const dia = Number(partes[0]);
         const mes = Number(partes[1]);
         const ano = Number(partes[2]);
 
-        if (isNaN(dia) || isNaN(mes) || isNaN(ano)) throw new Error("Data inválida");
+        if (isNaN(dia) || isNaN(mes) || isNaN(ano)) {
+            throw new Error("Data inválida");
+        }
+
         return new Date(ano, mes - 1, dia);
     }
 }
