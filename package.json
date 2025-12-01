@@ -1,0 +1,23 @@
+{
+  "name": "atvi-atlantis",
+  "version": "1.0.0",
+  "main": "js/teste/index.js",
+  "scripts": {
+    "dev": "tsx teste/index.ts",
+    "build": "tsc",
+    "start": "node dist/teste/index.js"
+  },
+  "author": "Mariana",
+  "license": "ISC",
+  "dependencies": {
+    "@types/node": "^17.0.21",
+    "@types/prompt-sync": "^4.1.1",
+    "prompt-sync": "^4.2.0"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.6.3"
+  },
+  "description": ""
+}
