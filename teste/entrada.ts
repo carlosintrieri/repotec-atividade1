@@ -1,10 +1,11 @@
 import promptSync from "prompt-sync";
 
-export default class Entrada {
-    private prompt = promptSync();
+const prompt = promptSync();
+
+export class Entrada {
 
     public receberNumero(mensagem: string): number {
-        const valor = this.prompt(`${mensagem}: `);
+        const valor = prompt(`${mensagem}: `);
         const numero = Number(valor);
         if (isNaN(numero)) {
             throw new Error("Valor informado não é um número.");
@@ -13,11 +14,11 @@ export default class Entrada {
     }
 
     public receberTexto(mensagem: string): string {
-        return this.prompt(`${mensagem}: `);
+        return prompt(`${mensagem}: `);
     }
 
     public receberData(mensagem: string): Date {
-        const texto = this.prompt(`${mensagem}, no padrão dd/MM/yyyy: `);
+        const texto = prompt(`${mensagem}, no padrão dd/MM/yyyy: `);
         const partes = texto.split('/');
 
         if (partes.length !== 3) {

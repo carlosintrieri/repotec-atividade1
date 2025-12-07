@@ -1,16 +1,15 @@
-import Documento from "./documento"
-import Endereco from "./endereco"
-import Telefone from "./telefone"
+import { Documento } from "./documento"
+import { Endereco } from "./endereco"
+import { Telefone } from "./telefone"
 
-export default class Cliente {
-    public nome: string
-    public nomeSocial: string
-    public dataNascimento: Date
-    public dataCadastro: Date
+export class Cliente {
+    public nome: string = ''
+    public nomeSocial: string = ''
+    public dataNascimento: Date | null = null
+    public dataCadastro: Date | null = null
     public telefones: Telefone[] = []
-    public endereco: Endereco
+    public endereco: Endereco | null = null
     public documentos: Documento[] = []
     public dependentes: Cliente[] = []
-    public titular: Cliente
-
+    public titular: Cliente | null = null
 }

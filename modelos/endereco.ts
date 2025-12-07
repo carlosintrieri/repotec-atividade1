@@ -1,14 +1,14 @@
-import Prototipo from "../interfaces/prototipo"
+import { Prototipo } from "../interfaces/prototipo"
 
-export default class Endereco implements Prototipo {
-    public rua: string
-    public bairro: string
-    public cidade: string
-    public estado: string
-    public pais: string
-    public codigoPostal: string
+export class Endereco implements Prototipo {
+    public rua: string = ''
+    public bairro: string = ''
+    public cidade: string = ''
+    public estado: string = ''
+    public pais: string = ''
+    public codigoPostal: string = ''
 
-    public clonar(): Prototipo {
+    public clonar(): Endereco {
         let endereco = new Endereco()
         endereco.rua = this.rua
         endereco.bairro = this.bairro

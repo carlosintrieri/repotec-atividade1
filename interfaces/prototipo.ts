@@ -1,3 +1,3 @@
-export default interface Prototipo {
+export interface Prototipo {
     clonar(): Prototipo
 }
