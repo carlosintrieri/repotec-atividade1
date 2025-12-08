@@ -150,6 +150,11 @@ ou
 
 ```bash
 npx ts-node src/ts/app/app.ts
+
+
+ou
+
+npm run dev
 ```
 
 ### **Opção 2: Compilar e executar**
