@@ -1,11 +1,11 @@
-# 🏊 ATLANTIS WATER PARK - Sistema de Gestão de Clientes (ATVII)
+# 🏊 ATLANTIS WATER PARK - Sistema de Gestão de Clientes (ATVI)
 
 ## 📋 Sobre o Projeto
 
 Sistema CLI (linha de comando) para gestão de clientes de um parque aquático, desenvolvido em **TypeScript** aplicando os padrões de projeto **Singleton** e **Strategy** com princípios SOLID.
 
-**Disciplina:** Técnicas de Programação II
-**Atividade:** ATVII - Sistema Atlantis Water Park  
+**Disciplina:** Técnicas de Programação  
+**Atividade:** ATVI - Sistema Atlantis Water Park (Atividade 1)  
 **Tecnologia:** TypeScript + Node.js  
 **Padrões:** Singleton, Strategy, Prototype
 
@@ -14,10 +14,8 @@ Sistema CLI (linha de comando) para gestão de clientes de um parque aquático, 
 ## 🎯 Funcionalidades
 
 ### ✅ **CRUD Completo de Clientes**
-- **Create:** Cadastrar titulares e dependentes
-- **Read:** Listar, buscar e consultar clientes
-- **Update:** Modificar dados de clientes
-- **Delete:** Remover clientes
+- **Cadastro Titular**
+- **Cadastro Dependente**
 
 ### 👥 **Sistema de Titulares e Dependentes**
 - Titular: Cliente principal (sem titular vinculado)
@@ -64,21 +62,79 @@ Sistema CLI (linha de comando) para gestão de clientes de um parque aquático, 
 ### **1. Clonar Repositório**
 
 ```bash
-git clone https://github.com/gerson-pn/atvii-atlantis.git
-cd atvii-atlantis
+git clone https://github.com/gerson-pn/atvi-atlantis.git
+cd atvi-atlantis
 ```
 
-### **2. Instalar Dependências**
+### **2. Criar/Verificar Arquivos de Configuração**
+
+#### **2.1 - Criar `tsconfig.json`**
+
+Na raiz do projeto, crie ou verifique o arquivo `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  }
+}
+```
+
+#### **2.2 - Criar `package.json`**
+
+Se ainda não existir, crie o `package.json`:
+
+```json
+{
+  "name": "atlantis-water-park",
+  "version": "1.0.0",
+  "description": "Sistema de gestão de clientes - ATVI",
+  "main": "dist/app/app.js",
+  "scripts": {
+    "start": "ts-node src/ts/app/app.ts",
+    "build": "tsc",
+    "dev": "ts-node src/ts/app/app.ts"
+  },
+  "keywords": ["typescript", "atlantis", "singleton", "strategy", "prototype"],
+  "author": "Estudante - Técnicas de Programação",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.10.5",
+    "@types/prompt-sync": "^4.2.3",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "prompt-sync": "^4.2.0"
+  }
+}
+```
+
+### **3. Instalar Dependências**
 
 ```bash
+# Instalar todas as dependências
 npm install
+
+# Se necessário, instalar tipos do Node.js separadamente
+npm install @types/node --save-dev
+
+# Se necessário, instalar tipos do prompt-sync separadamente
+npm install @types/prompt-sync --save-dev
 ```
 
 **O que é instalado:**
-- TypeScript (compilador)
-- ts-node (executor)
-- prompt-sync (entrada de dados)
-- Tipos TypeScript para Node.js
+- **TypeScript** (compilador)
+- **ts-node** (executor direto de TypeScript)
+- **prompt-sync** (captura entrada do usuário no terminal)
+- **@types/node** (tipos TypeScript para APIs do Node.js)
+- **@types/prompt-sync** (tipos TypeScript para prompt-sync)
 
 ---
 
@@ -280,7 +336,7 @@ Remove do Armazém
 ## 📂 Estrutura do Projeto
 
 ```
-atvii-atlantis/
+atvi-atlantis/
 ├── src/ts/
 │   ├── abstracoes/
 │   │   └── processo.ts           # Classe abstrata Processo
@@ -375,7 +431,16 @@ npm start
 
 ### **Erro: Cannot find module 'prompt-sync'**
 ```bash
-npm install
+npm install prompt-sync
+npm install @types/prompt-sync --save-dev
+```
+
+### **Erro: Cannot find name 'console' ou tipos do Node.js**
+```bash
+# Instalar tipos do Node.js
+npm install @types/node --save-dev
+
+# Verificar tsconfig.json tem "types": ["node"]
 ```
 
 ### **Erro: tsc command not found**
@@ -384,17 +449,25 @@ npm install -g typescript
 # ou usar npx tsc
 ```
 
+### **Erro: tsconfig.json não encontrado**
+```bash
+# Criar tsconfig.json na raiz conforme seção de instalação (Passo 2.1)
+```
+
 ### **Entrada não funciona**
 ```bash
 # Certifique-se que prompt-sync está instalado
 npm install prompt-sync
-npm install --save-dev @types/prompt-sync
+npm install @types/prompt-sync --save-dev
 ```
 
 ### **TypeScript não compila**
 ```bash
 # Verificar tsconfig.json existe
 ls tsconfig.json
+
+# Verificar se está configurado corretamente (ver Passo 2.1)
+cat tsconfig.json
 
 # Recompilar
 npx tsc --build --force
@@ -410,7 +483,7 @@ npx tsc --build --force
 
 ---
 
-## ✅ Checklist de Requisitos (ATVII)
+## ✅ Checklist de Requisitos (ATVI)
 
 - [x] Padrão Singleton implementado (Armazém)
 - [x] Padrão Strategy implementado (Menu + Processo)
@@ -425,4 +498,4 @@ npx tsc --build --force
 ---
 
 **Desenvolvido para a disciplina de Técnicas de Programação** 🎓  
-**Versão:** 2.0 (ATVII)
+**Versão:** 1.0 (ATVI - Atividade 1)
