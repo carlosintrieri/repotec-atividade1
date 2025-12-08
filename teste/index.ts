@@ -2,9 +2,92 @@ import { Cliente } from "../modelos/cliente";
 import { Endereco } from "../modelos/endereco";
 import { Telefone } from "../modelos/telefone";
 import { Entrada } from "./entrada";
+import * as fs from 'fs';
+import * as path from 'path';
 
 const entrada = new Entrada();
-let clientes: Cliente[] = []; // Lista de clientes titulares
+const caminhoArquivo = path.join(__dirname, '../../dados/clientes.json');
+
+// Carregar dados salvos
+function carregarDados(): Cliente[] {
+    try {
+        const pastaDados = path.dirname(caminhoArquivo);
+        if (!fs.existsSync(pastaDados)) {
+            fs.mkdirSync(pastaDados, { recursive: true });
+        }
+
+        if (fs.existsSync(caminhoArquivo)) {
+            const dados = fs.readFileSync(caminhoArquivo, 'utf-8');
+            const clientesJson = JSON.parse(dados);
+            console.log(`✓ ${clientesJson.length} cliente(s) carregado(s).\n`);
+            return clientesJson.map((c: any) => reconstruirCliente(c));
+        }
+    } catch (erro) {
+        console.error('Erro ao carregar dados:', erro);
+    }
+    return [];
+}
+
+// Reconstruir cliente do JSON
+function reconstruirCliente(dados: any): Cliente {
+    const cliente = new Cliente();
+    Object.assign(cliente, {
+        nome: dados.nome,
+        nomeSocial: dados.nomeSocial,
+        dataNascimento: new Date(dados.dataNascimento),
+        dataCadastro: new Date(dados.dataCadastro),
+        telefones: [],
+        dependentes: [],
+        endereco: null as any,
+        titular: undefined
+    });
+
+    if (dados.endereco) {
+        const end = new Endereco();
+        Object.assign(end, {
+            rua: dados.endereco.rua,
+            bairro: dados.endereco.bairro,
+            cidade: dados.endereco.cidade,
+            estado: dados.endereco.estado,
+            pais: dados.endereco.pais,
+            codigoPostal: dados.endereco.codigoPostal
+        });
+        cliente.endereco = end;
+    }
+
+    if (dados.telefones && Array.isArray(dados.telefones)) {
+        dados.telefones.forEach((t: any) => {
+            const tel = new Telefone();
+            Object.assign(tel, {
+                ddd: t.ddd,
+                numero: t.numero
+            });
+            cliente.telefones.push(tel);
+        });
+    }
+
+    if (dados.dependentes && Array.isArray(dados.dependentes)) {
+        dados.dependentes.forEach((d: any) => {
+            const dep = reconstruirCliente(d);
+            dep.titular = cliente;
+            cliente.dependentes.push(dep);
+        });
+    }
+
+    return cliente;
+}
+
+// Salvar dados
+function salvarDados(clientes: Cliente[]): void {
+    try {
+        const titulares = clientes.filter(c => c.titular === undefined);
+        const dados = JSON.stringify(titulares, null, 2);
+        fs.writeFileSync(caminhoArquivo, dados, 'utf-8');
+        console.log('✓ Dados salvos com sucesso!');
+    } catch (erro) {
+        console.error('Erro ao salvar dados:', erro);
+    }
+}
 
 // Função para formatar data
 function formatarData(data: Date | null): string {
@@ -13,31 +96,25 @@ function formatarData(data: Date | null): string {
 }
 
 // Função para cadastrar titular
-function cadastrarTitular(): void {
-    console.log('\n' + '='.repeat(60));
-    console.log('>>> CADASTRO DE CLIENTE TITULAR <<<');
-    console.log('='.repeat(60) + '\n');
+function cadastrarTitular(clientes: Cliente[]): void {
+    console.log('\n>>> CADASTRO DE CLIENTE TITULAR <<<\n');
 
     let cliente = new Cliente();
     cliente.nome = entrada.receberTexto('Nome completo');
-    cliente.nomeSocial = entrada.receberTexto('Apelido');
+    cliente.nomeSocial = entrada.receberTexto('Nome social');
     cliente.dataNascimento = entrada.receberData('Data de nascimento');
     cliente.dataCadastro = new Date();
 
-    // Cadastrar telefones
     console.log('\n--- TELEFONES ---');
-    console.log('OBS: Informe a QUANTIDADE de telefones (ex: 1, 2, 3...)');
-    const quantidadeTelefones = entrada.receberNumero('Quantos telefones deseja cadastrar?');
-
-    for (let i = 0; i < quantidadeTelefones; i++) {
-        console.log(`\n>> Telefone ${i + 1}:`);
+    const qtdTel = entrada.receberNumero('Quantos telefones?');
+    for (let i = 0; i < qtdTel; i++) {
+        console.log(`\nTelefone ${i + 1}:`);
         let telefone = new Telefone();
-        telefone.ddd = entrada.receberTexto('   DDD (ex: 12)');
-        telefone.numero = entrada.receberTexto('   Número (ex: 999999999)');
+        telefone.ddd = entrada.receberTexto('  DDD');
+        telefone.numero = entrada.receberTexto('  Número');
         cliente.telefones.push(telefone);
     }
 
-    // Cadastrar endereço
     console.log('\n--- ENDEREÇO ---');
     let endereco = new Endereco();
     endereco.rua = entrada.receberTexto('Rua');
@@ -49,126 +126,89 @@ function cadastrarTitular(): void {
     cliente.endereco = endereco;
 
     clientes.push(cliente);
-    console.log('\n✅ Cliente titular cadastrado com sucesso!');
+    console.log('\n✅ Titular cadastrado com sucesso!');
 }
 
 // Função para cadastrar dependente
-function cadastrarDependente(): void {
-    if (clientes.length === 0) {
-        console.log('\n❌ Erro: É necessário cadastrar pelo menos um titular primeiro!');
+function cadastrarDependente(clientes: Cliente[]): void {
+    const titulares = clientes.filter(c => c.titular === undefined);
+
+    if (titulares.length === 0) {
+        console.log('\n❌ Nenhum titular cadastrado!');
         return;
     }
 
-    console.log('\n' + '='.repeat(60));
-    console.log('>>> CADASTRO DE DEPENDENTE <<<');
-    console.log('='.repeat(60) + '\n');
+    console.log('\n>>> CADASTRO DE DEPENDENTE <<<\n');
+    console.log('Titulares:');
+    titulares.forEach((t, i) => console.log(`${i + 1} - ${t.nomeSocial}`));
 
-    // Listar titulares disponíveis
-    console.log('Titulares cadastrados:');
-    clientes.forEach((cli, index) => {
-        console.log(`  ${index + 1}. ${cli.nomeSocial} (${cli.nome})`);
-    });
-
-    const indiceTitular = entrada.receberNumero('\nEscolha o número do titular') - 1;
-
-    if (indiceTitular < 0 || indiceTitular >= clientes.length) {
-        console.log('\n❌ Titular inválido!');
+    const idx = entrada.receberNumero('\nEscolha o titular') - 1;
+    if (idx < 0 || idx >= titulares.length) {
+        console.log('❌ Titular inválido!');
         return;
     }
 
-    const titular = clientes[indiceTitular];
+    const titular = titulares[idx];
 
-    // Verificar se o titular tem endereço
     if (!titular.endereco) {
-        console.log('\n❌ Erro: O titular selecionado não possui endereço cadastrado!');
+        console.log('❌ O titular não possui endereço cadastrado!');
         return;
     }
 
     let dependente = new Cliente();
-    dependente.nome = entrada.receberTexto('\nNome completo do dependente');
-    dependente.nomeSocial = entrada.receberTexto('Apelido do dependente');
-    dependente.dataNascimento = entrada.receberData('Data de nascimento do dependente');
+    dependente.nome = entrada.receberTexto('\nNome do dependente');
+    dependente.nomeSocial = entrada.receberTexto('Nome social do dependente');
+    dependente.dataNascimento = entrada.receberData('Data de nascimento');
     dependente.dataCadastro = new Date();
 
-    // Clonar endereço do titular (PADRÃO PROTOTYPE!)
-    console.log('\n✓ Endereço clonado automaticamente do titular (Padrão Prototype)');
     dependente.endereco = titular.endereco.clonar();
-
-    // Clonar telefones do titular (PADRÃO PROTOTYPE!)
-    console.log('✓ Telefones clonados automaticamente do titular (Padrão Prototype)');
-    titular.telefones.forEach(tel => {
-        dependente.telefones.push(tel.clonar());
-    });
+    titular.telefones.forEach(t => dependente.telefones.push(t.clonar()));
 
     dependente.titular = titular;
     titular.dependentes.push(dependente);
+    clientes.push(dependente);
 
-    console.log(`\n✅ Dependente "${dependente.nomeSocial}" cadastrado com sucesso!`);
+    console.log('\n✅ Dependente cadastrado com sucesso!');
 }
 
-// Função para listar todos os clientes
-function listarClientes(): void {
+// Função para listar clientes
+function listarClientes(clientes: Cliente[]): void {
     if (clientes.length === 0) {
-        console.log('\n📋 Nenhum cliente cadastrado ainda.');
+        console.log('\n📋 Nenhum cliente cadastrado.');
         return;
     }
 
-    console.log('\n' + '='.repeat(60));
-    console.log('              LISTA DE CLIENTES');
-    console.log('='.repeat(60));
+    const titulares = clientes.filter(c => c.titular === undefined);
 
-    clientes.forEach((cliente, index) => {
-        console.log(`\n┌─────────────────────────────────────────────────────────┐`);
-        console.log(`│         CLIENTE TITULAR ${index + 1}                              │`);
-        console.log(`└─────────────────────────────────────────────────────────┘`);
-        console.log(`Nome:              ${cliente.nome}`);
-        console.log(`Apelido:       ${cliente.nomeSocial}`);
-        console.log(`Data Nascimento:   ${formatarData(cliente.dataNascimento)}`);
-        console.log(`Data Cadastro:     ${formatarData(cliente.dataCadastro)}`);
+    titulares.forEach((cliente, i) => {
+        console.log(`\n${'='.repeat(60)}`);
+        console.log(`TITULAR ${i + 1}: ${cliente.nomeSocial}`);
+        console.log(`${'='.repeat(60)}`);
+        console.log(`Nome: ${cliente.nome}`);
+        console.log(`Nascimento: ${formatarData(cliente.dataNascimento)}`);
+        console.log(`Cadastro: ${formatarData(cliente.dataCadastro)}`);
 
-        console.log('\n📞 Telefones:');
-        cliente.telefones.forEach((tel, idx) => {
-            console.log(`   ${idx + 1}. (${tel.ddd}) ${tel.numero}`);
-        });
+        if (cliente.telefones.length > 0) {
+            console.log('\nTelefones:');
+            cliente.telefones.forEach((t, idx) =>
+                console.log(`  ${idx + 1}. (${t.ddd}) ${t.numero}`)
+            );
+        }
 
         if (cliente.endereco) {
-            console.log('\n🏠 Endereço:');
-            console.log(`   ${cliente.endereco.rua}, ${cliente.endereco.bairro}`);
-            console.log(`   ${cliente.endereco.cidade} - ${cliente.endereco.estado}`);
-            console.log(`   ${cliente.endereco.pais} - CEP: ${cliente.endereco.codigoPostal}`);
+            console.log('\nEndereço:');
+            console.log(`  ${cliente.endereco.rua}, ${cliente.endereco.bairro}`);
+            console.log(`  ${cliente.endereco.cidade} - ${cliente.endereco.estado}`);
         }
 
-        // Listar dependentes
         if (cliente.dependentes.length > 0) {
-            console.log(`\n👥 Dependentes (${cliente.dependentes.length}):`);
-
-            cliente.dependentes.forEach((dep, depIndex) => {
-                console.log(`\n   ┌──────────────────────────────────────────────────┐`);
-                console.log(`   │ Dependente ${depIndex + 1}                                      │`);
-                console.log(`   └──────────────────────────────────────────────────┘`);
-                console.log(`   Nome:              ${dep.nome}`);
-                console.log(`   Apelido:       ${dep.nomeSocial}`);
-                console.log(`   Data Nascimento:   ${formatarData(dep.dataNascimento)}`);
-
-                if (dep.telefones.length > 0) {
-                    console.log('\n   📞 Telefones (clonados):');
-                    dep.telefones.forEach((tel, idx) => {
-                        console.log(`      ${idx + 1}. (${tel.ddd}) ${tel.numero}`);
-                    });
-                }
-
-                if (dep.endereco) {
-                    console.log('\n   🏠 Endereço (clonado):');
-                    console.log(`      ${dep.endereco.rua}, ${dep.endereco.bairro}`);
-                    console.log(`      ${dep.endereco.cidade} - ${dep.endereco.estado}`);
-                }
+            console.log(`\n👥 Dependentes: ${cliente.dependentes.length}`);
+            cliente.dependentes.forEach((dep, j) => {
+                console.log(`\n  ${j + 1}. ${dep.nomeSocial} (${dep.nome})`);
             });
-        } else {
-            console.log(`\n👥 Nenhum dependente cadastrado.`);
         }
     });
-
-    console.log('\n' + '='.repeat(60));
+    console.log(`\n${'='.repeat(60)}`);
 }
 
 // Menu principal
@@ -176,24 +216,16 @@ function exibirMenu(): void {
     console.log('\n' + '='.repeat(60));
     console.log('       SISTEMA ATLANTIS - CADASTRO DE CLIENTES');
     console.log('='.repeat(60));
-
-    if (clientes.length === 0) {
-        console.log('\n⚠️  Nenhum titular cadastrado ainda.');
-        console.log('    Você precisa cadastrar pelo menos um titular primeiro!\n');
-        console.log('1 - Cadastrar Titular');
-        console.log('0 - Sair');
-    } else {
-        console.log('\n1 - Cadastrar Titular');
-        console.log('2 - Cadastrar Dependente');
-        console.log('3 - Listar Todos os Clientes');
-        console.log('0 - Sair');
-    }
-
+    console.log('1 - Cadastrar Titular');
+    console.log('2 - Cadastrar Dependente');
+    console.log('3 - Listar Clientes');
+    console.log('0 - Sair');
     console.log('='.repeat(60));
 }
 
-// Loop principal do programa
+// Main
 function main(): void {
+    let clientes = carregarDados();
     let continuar = true;
 
     while (continuar) {
@@ -202,32 +234,25 @@ function main(): void {
 
         switch (opcao) {
             case 1:
-                cadastrarTitular();
+                cadastrarTitular(clientes);
+                salvarDados(clientes);
                 break;
             case 2:
-                if (clientes.length === 0) {
-                    console.log('\n❌ Opção inválida! Cadastre um titular primeiro.');
-                } else {
-                    cadastrarDependente();
-                }
+                cadastrarDependente(clientes);
+                salvarDados(clientes);
                 break;
             case 3:
-                if (clientes.length === 0) {
-                    console.log('\n❌ Opção inválida! Cadastre um titular primeiro.');
-                } else {
-                    listarClientes();
-                }
+                listarClientes(clientes);
                 break;
             case 0:
-                console.log('\n👋 Encerrando o sistema...');
-                console.log('✅ Obrigado por usar o Sistema Atlantis!\n');
+                salvarDados(clientes);
+                console.log('\n👋 Até logo!\n');
                 continuar = false;
                 break;
             default:
-                console.log('\n❌ Opção inválida! Tente novamente.');
+                console.log('❌ Opção inválida!');
         }
     }
 }
 
-// Iniciar o programa
-main(); 3
+main();
