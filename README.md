@@ -145,7 +145,6 @@ npm install @types/prompt-sync --save-dev
 ```bash
 npm start
 ```
-
 ou
 
 ```bash
